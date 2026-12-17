@@ -4,9 +4,15 @@ Cairn is a free, open-source assignment tracker and notes app for students. Turn
 
 **Notes and reminders work offline without an account.** Sync, Gmail and Google Classroom are invite-only during the beta.
 
-[**Download Cairn**](#installing) · [Request beta access](https://www.linkedin.com/in/vishalkarun/) · [Features](#features) · [Privacy](#privacy) · [Run from source](#development) · [Website](https://getcairn.web.app/)
+[**Download Cairn**](#installing) · [Request beta access](https://www.linkedin.com/in/vishalkarun/) · [About](#about-cairn) · [Features](#features) · [Privacy](#privacy) · [Run from source](#development) · [Website](https://getcairn.web.app/)
 
 ![Cairn's Android inbox showing an interview email, the interview time and the Add as task button](apps/site/public/assets/og.png)
+
+## About Cairn
+
+Student developer [Vishal Karun](https://github.com/Vishalk1604) built Cairn to keep coursework, personal reminders and deadlines from email on one to-do list.
+
+Say your lab report and a scholarship application are both due Friday. Cairn can add the report automatically from [Google Classroom](#google-classroom-assignment-tracker). Connect [Gmail](#gmail-deadline-reminders) and tap **Add as task** on the scholarship email in Cairn. If your professor moves the lab deadline to Monday, the reminder moves too. On Friday, your [Android and Windows widgets](#android-home-screen-and-windows-desktop-widgets) still show the application deadline.
 
 ## Installing
 
