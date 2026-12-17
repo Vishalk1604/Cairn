@@ -1,8 +1,9 @@
 import { createNote, DAY, deleteNote, purgeNote, updateNote, type Note } from '@cairn/core'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalRepository, matchesNoteQuery, replicate, type NoteQuery, type RemoteRepository } from '../src'
 
 const NOW = Date.UTC(2026, 9, 21, 9)
+const SYNC_TIME = NOW + DAY
 const EVERYTHING: NoteQuery = { includeDeleted: true }
 
 const note = (title: string, userId = 'local', now = NOW): Note => createNote({ title }, { userId, now })
@@ -22,6 +23,12 @@ declare function setTimeout(run: (value?: unknown) => void, ms: number): unknown
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('replicate', () => {
+  beforeEach(() => {
+    // Check retention a day after the fixture edits, keeping the timers used by settle() real.
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(SYNC_TIME)
+    return () => clock.mockRestore()
+  })
+
   it('pushes nothing until the server has answered', async () => {
     const local = new LocalRepository<Note, NoteQuery>(matchesNoteQuery)
     const remote = cloud()
@@ -100,16 +107,25 @@ describe('replicate', () => {
     expect(await remote.repo.list(EVERYTHING)).toHaveLength(0)
   })
 
-  it('never sends a tombstone past its thirty days back to the cloud', async () => {
+  it('syncs deletions in both directions through day 30, but not a millisecond later', async () => {
     const local = new LocalRepository<Note, NoteQuery>(matchesNoteQuery)
     const remote = cloud()
-    // Deleted long ago on a phone that has been offline since; the cloud has already purged it.
-    await local.upsert(deleteNote(note('old', 'uid', Date.now() - 40 * DAY), Date.now() - 31 * DAY))
-    await local.upsert(deleteNote(note('recent', 'uid'), Date.now() - DAY))
+    const cutoff = SYNC_TIME - 30 * DAY
+    const deleted = (title: string, at: number) => deleteNote(note(title, 'uid', at - DAY), at)
+    const localExpired = deleted('old on phone', cutoff - 1)
+    const remoteExpired = deleted('old in cloud', cutoff - 1)
+    const localCurrent = deleted('on phone', cutoff)
+    const remoteCurrent = deleted('in cloud', cutoff)
+    await local.upsertMany([localExpired, localCurrent])
+    await remote.repo.upsertMany([remoteExpired, remoteCurrent])
+
     replicate(local, remote.repo, EVERYTHING, 'uid')
     remote.answer()
     await settle()
-    expect((await remote.repo.list(EVERYTHING)).map((n) => n.title)).toEqual(['recent'])
+    expect(await remote.repo.get(localExpired.id)).toBeUndefined()
+    expect(await local.get(remoteExpired.id)).toBeUndefined()
+    expect(await remote.repo.get(localCurrent.id)).toEqual(localCurrent)
+    expect(await local.get(remoteCurrent.id)).toEqual(remoteCurrent)
   })
 
   it('keeps a note deleted forever gone on a phone that edited it offline', async () => {
