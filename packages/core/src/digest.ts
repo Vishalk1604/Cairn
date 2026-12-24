@@ -2,7 +2,7 @@ import type { InboxRecord, SenderRule } from './inbox'
 import { isImportant } from './inbox'
 import type { Reminder } from './model'
 import type { Digest } from './summary'
-import { addLocalDays, DAY, HOUR, startOfLocalDay } from './time'
+import { addLocalDays, atLocalTime, DAY, HOUR, startOfLocalDay } from './time'
 
 /**
  * The notifications that are not about one thing arriving but about the day:
@@ -45,10 +45,10 @@ export function digestKey(kind: DigestKind, t: number): string {
 
 /** The slots due at `now` that have not gone out today. */
 export function dueDigests(now: number, sent: ReadonlySet<string>, slots: readonly DigestSlot[] = DIGEST_SLOTS): DigestKind[] {
-  const day = startOfLocalDay(now)
   return slots
     .filter((slot) => {
-      const at = day + slot.hour * HOUR
+      // Set on the clock rather than counted from midnight, which is an hour out on the day the clocks change.
+      const at = atLocalTime(now, slot.hour)
       return now >= at && now - at < DIGEST_WINDOW_MS && !sent.has(digestKey(slot.kind, now))
     })
     .map((slot) => slot.kind)
@@ -57,7 +57,7 @@ export function dueDigests(now: number, sent: ReadonlySet<string>, slots: readon
 /** The first moment after `now` that some slot goes out, for a timer. */
 export function nextDigestAt(now: number, slots: readonly DigestSlot[] = DIGEST_SLOTS): number {
   const today = startOfLocalDay(now)
-  const times = [today, addLocalDays(today, 1)].flatMap((day) => slots.map((s) => day + s.hour * HOUR))
+  const times = [today, addLocalDays(today, 1)].flatMap((day) => slots.map((s) => atLocalTime(day, s.hour)))
   return Math.min(...times.filter((t) => t > now))
 }
 

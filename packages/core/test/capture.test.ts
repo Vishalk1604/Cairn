@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOUR, parseCapture } from '../src'
+import { dayFirstIn, HOUR, parseCapture } from '../src'
 import { at, NOW, show } from './helpers'
 
 const parse = (text: string, options?: Parameters<typeof parseCapture>[2]) => parseCapture(text, NOW, options)
@@ -28,6 +28,8 @@ const dated: [string, string, number, boolean][] = [
   ['remind me to call mom tomorrow at 7pm', 'call mom', at(2026, 9, 15, 19), false],
   ['dinner with Priya tonight', 'dinner with Priya', at(2026, 9, 14, 22), false],
   ['next friday: hand in lab', 'hand in lab', at(2026, 9, 25, 9), true],
+  ['lab day after tomorrow 5pm', 'lab', at(2026, 9, 16, 17), false],
+  ['the day after tomorrow submit form', 'submit form', at(2026, 9, 16, 9), true],
   ['C# homework tomorrow', 'C# homework', at(2026, 9, 15, 9), true],
 ]
 
@@ -57,6 +59,33 @@ describe('parseCapture: dates', () => {
   })
 })
 
+describe('parseCapture: dates in numbers', () => {
+  it.each([
+    ['fees 5/1', at(2027, 5, 1, 9), at(2027, 1, 5, 9)],
+    ['fees 05/01/2027', at(2027, 5, 1, 9), at(2027, 1, 5, 9)],
+    // Only one way to read these.
+    ['fees 25/12', at(2026, 12, 25, 9), at(2026, 12, 25, 9)],
+    ['fees 2027-01-05', at(2027, 1, 5, 9), at(2027, 1, 5, 9)],
+  ])('%s, month first and day first', (input, monthFirst, dayFirst) => {
+    expect(show(parse(input, { dayFirst: false }).dueAt)).toBe(show(monthFirst))
+    expect(show(parse(input, { dayFirst: true }).dueAt)).toBe(show(dayFirst))
+  })
+
+  it('reads everything else the same day first', () => {
+    for (const [input, title, due] of dated) {
+      const result = parse(input, { dayFirst: true })
+      expect([result.title, show(result.dueAt)]).toEqual([title, show(due)])
+    }
+  })
+
+  it('goes by where the clock is', () => {
+    expect(['Asia/Kolkata', 'Asia/Calcutta', 'Europe/London', 'Australia/Sydney', 'America/Sao_Paulo'].filter((z) => !dayFirstIn(z))).toEqual([])
+    expect(['America/New_York', 'America/Indiana/Knox', 'US/Pacific', 'Asia/Tokyo', 'UTC', 'Etc/UTC', '', undefined].filter(dayFirstIn)).toEqual([])
+    // The tests run in New York.
+    expect(show(parse('fees 5/1').dueAt)).toBe(show(at(2027, 5, 1, 9)))
+  })
+})
+
 describe('parseCapture: notes', () => {
   it.each(['buy milk', 'finish 3 problems', 'read chapter 5 of Sun Tzu', 'may i borrow the notes'])('%s', (input) => {
     const result = parse(input)
@@ -80,6 +109,13 @@ describe('parseCapture: recurrence', () => {
     ['call grandma sundays', 'call grandma', 'FREQ=WEEKLY;BYDAY=SU', at(2026, 9, 20, 9), true],
     ['pay rent every month on the 1st', 'pay rent', 'FREQ=MONTHLY', at(2026, 10, 1, 9), true],
     ['backup laptop weekly on thursday 3pm', 'backup laptop', 'FREQ=WEEKLY', at(2026, 9, 17, 15), false],
+    ['gym every mon wed fri 6am', 'gym', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', at(2026, 9, 16, 6), false],
+    ['gym every monday, wednesday, and friday 6am', 'gym', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', at(2026, 9, 16, 6), false],
+    ['every monday sat prep', 'sat prep', 'FREQ=WEEKLY;BYDAY=MO', at(2026, 9, 14, 9), true],
+    ['run every alternate day', 'run', 'FREQ=DAILY;INTERVAL=2', at(2026, 9, 14, 9), true],
+    ['laundry every other friday', 'laundry', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=FR', at(2026, 9, 18, 9), true],
+    ['laundry fortnightly on friday', 'laundry', 'FREQ=WEEKLY;INTERVAL=2', at(2026, 9, 18, 9), true],
+    ['biweekly sync tuesday 4pm', 'sync', 'FREQ=WEEKLY;INTERVAL=2', at(2026, 9, 15, 16), false],
     ['take meds daily at 8pm', 'take meds', 'FREQ=DAILY', at(2026, 9, 14, 20), false],
   ] as const)('%s', (input, title, rule, due, allDay) => {
     const result = parse(input)

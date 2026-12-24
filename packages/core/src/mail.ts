@@ -63,6 +63,21 @@ const DEADLINE = /\b(due|deadline|submit|submission|last date|exam|test|quiz|ass
 /** "Due Oct 22, 11:59 PM", "Due: tomorrow", "Due date: 22 October". */
 const DUE_LINE = /\bdue(?:\s+date)?\s*[:-]?\s*([^\n]{3,60})/i
 
+/**
+ * Where an email that never says "due" gives its date away: "register by
+ * 5 January", "last date to submit is 30 December", "the exam is on Monday".
+ * What follows the match should open with the date itself.
+ */
+const DATE_CUES: readonly RegExp[] = [
+  /\b(?:regist(?:er|ration)|appl(?:y|ications?)|submit|submission|submitted|enrol|enroll|rsvp|pay|payment|upload|complete)\b[^\n.!?]{0,60}?\b(?:by|before|until|till)\s+([^\n]{3,50})/i,
+  /\b(?:last date|last day|deadline|closing date)\b[^\n.!?]{0,40}?(?:\b(?:is|on|by)\b|[:–-])\s*([^\n]{3,50})/i,
+  /\bcloses?\s+(?:on|by|at)?\s*([^\n]{3,50})/i,
+  /\b(?:exam|test|quiz|viva|presentation|interview)\b[^\n.!?]{0,40}?\b(?:on|at|scheduled for)\s+([^\n]{3,50})/i,
+]
+/** Only this much of a body is looked through for one: the Worker has ten milliseconds, and footers hold old dates. */
+const CUE_LIMIT = 4000
+const YEARLESS_LIMIT = 270 * DAY
+
 /** Classroom subjects put the title in quotes: New assignment: "Lab 4". */
 const QUOTED = /["“”']([^"“”']{2,120})["“”']/
 
@@ -79,6 +94,22 @@ function dateIn(phrase: string, now: number, options?: CaptureOptions): { dueAt:
   const parsed = parseCapture(`it ${phrase}`, now, options)
   if (parsed.kind !== 'reminder' || parsed.dueAt === undefined) return null
   return { dueAt: parsed.dueAt, allDay: parsed.allDay }
+}
+
+/** The first date a cue leads straight into. "Submit by the portal, open since Friday" has a date but not a deadline. */
+function cuedDate(text: string, now: number, options?: CaptureOptions): { dueAt: number; allDay: boolean } | null {
+  const near = text.slice(0, CUE_LIMIT)
+  for (const cue of DATE_CUES) {
+    const phrase = cue.exec(near)?.[1]?.replace(/^(?:is|on|the)\s+/i, '')
+    if (!phrase) continue
+    const parsed = parseCapture(`it ${phrase}`, now, options)
+    const date = parsed.tokens.find((t) => t.kind === 'date')
+    if (parsed.dueAt === undefined || parsed.rrule || !date || date.start > 'it '.length) continue
+    // "2 September" read on the 14th comes out as next year's; without a year in it, it is one that has gone by.
+    if (parsed.dueAt - now > YEARLESS_LIMIT && !/\b20\d\d\b/.test(date.text)) continue
+    return { dueAt: parsed.dueAt, allDay: parsed.allDay }
+  }
+  return null
 }
 
 /**
@@ -115,13 +146,16 @@ export function readMail(message: MailMessage, now: number, options?: CaptureOpt
   }
 
   const haystack = `${subject}\n${body}`
+  let due: { dueAt: number; allDay: boolean } | null = null
   if (DEADLINE.test(haystack)) {
     const dueText = DUE_LINE.exec(haystack)?.[1]
-    const due = (dueText ? dateIn(dueText, message.receivedAt, options) : null) ?? dateIn(subject, message.receivedAt, options)
-    // A date long past at the time of reading is history, not a deadline.
-    if (due && due.dueAt > now - DAY) {
-      return { kind: 'deadline', title: subject, dueAt: due.dueAt, allDay: due.allDay, confident: false }
-    }
+    due = (dueText ? dateIn(dueText, message.receivedAt, options) : null) ?? dateIn(subject, message.receivedAt, options)
+  }
+  // Announcements can become tasks without anyone looking, so they do not get this looser reading.
+  if (!due && !post) due = cuedDate(haystack, message.receivedAt, options)
+  // A date long past at the time of reading is history, not a deadline.
+  if (due && due.dueAt > now - DAY) {
+    return { kind: 'deadline', title: subject, dueAt: due.dueAt, allDay: due.allDay, confident: false }
   }
   return { kind: 'other', title: subject, allDay: false, confident: false }
 }

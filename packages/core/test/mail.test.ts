@@ -50,6 +50,33 @@ describe('readMail: ordinary email', () => {
     expect(readMail(mail('Registration closes', 'Registration closed on 1 September.'), NOW).kind).toBe('other')
   })
 
+  it.each([
+    ['Hackathon', 'Register by Jan 5, 2027 at 5pm to take part.', at(2027, 1, 5, 17)],
+    ['Convocation', 'The last date to submit the form is 30th December.', at(2026, 12, 30, 9)],
+    ['Internal assessment', 'Dear students,\nThe exam is scheduled on 6 October at 10 am in Hall 3.', at(2026, 10, 6, 10)],
+    ['Scholarship', 'Applications must be submitted online before 20 September.', at(2026, 9, 20, 9)],
+    ['Club form', 'The form closes on Friday at 5 pm.', at(2026, 9, 18, 17)],
+  ])('finds the date in the writing: %s', (subject, text, due) => {
+    const reading = readMail(mail(subject, text), NOW)
+    expect(reading).toMatchObject({ kind: 'deadline', confident: false })
+    expect(show(reading.dueAt)).toBe(show(due))
+  })
+
+  it.each([
+    ['Portal', 'Submit by the portal, which has been open since Friday.'],
+    ['Results', 'The test went well. See you on Friday.'],
+    ['Notes', 'The exam is in Hall 3. Lunch is on Friday.'],
+    ['Last term', 'The last date to register was 2 September.'],
+    ['Forwarded late', 'Please register by 2 September.'],
+  ])('leaves a date that only sits nearby: %s', (subject, text) => {
+    expect(readMail(mail(subject, text), NOW).kind).toBe('other')
+  })
+
+  it('reads a date in numbers the way it is written where the person is', () => {
+    const fees = mail('Fee payment', 'Due date: 05/10/2026')
+    expect(show(readMail(fees, NOW, { dayFirst: true }).dueAt)).toBe(show(at(2026, 10, 5, 9)))
+  })
+
   it('strips reply prefixes from the title', () => {
     expect(readMail(mail('Re: Fwd: Assignment 2 due tomorrow', ''), NOW).title).toBe('Assignment 2 due tomorrow')
   })

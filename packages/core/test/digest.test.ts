@@ -22,6 +22,14 @@ describe('dueDigests', () => {
     expect(digestKey('evening', at(2026, 10, 27, 20))).toBe('evening:2026-10-27')
   })
 
+  it('goes by the clock on the days it changes', () => {
+    // Clocks go forward on 8 March and back on 1 November.
+    expect(dueDigests(at(2026, 3, 8, 7, 10), new Set())).toEqual(['morning'])
+    expect(dueDigests(at(2026, 11, 1, 6, 10), new Set())).toEqual([])
+    expect(nextDigestAt(at(2026, 3, 8, 0, 30))).toBe(at(2026, 3, 8, 7))
+    expect(nextDigestAt(at(2026, 11, 1, 0, 30))).toBe(at(2026, 11, 1, 7))
+  })
+
   it('finds the next slot, tomorrow when today is over', () => {
     expect(nextDigestAt(at(2026, 10, 27, 7, 30))).toBe(at(2026, 10, 27, 8))
     expect(nextDigestAt(at(2026, 10, 27, 21))).toBe(at(2026, 10, 28, 7))

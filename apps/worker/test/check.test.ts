@@ -231,6 +231,37 @@ describe('a person’s check', () => {
     expect(fetched('/profile')).toBe(1)
   })
 
+  it('changes only what the teacher changed, leaving the person’s own title and time', async () => {
+    const work = { id: 'w1', title: 'Lab 4', creationTime: new Date(T0 + MIN).toISOString(), dueDate: { year: 2026, month: 10, day: 30 }, dueTime: { hours: 18, minutes: 29 } }
+    const course = { id: 'c1', name: 'DBMS', work: [work], submitted: [] as string[], announcements: [] }
+    await connect(ME, 'owner', fixture({ courses: [course] }))
+    await check(T0)
+    const path = `users/${UID}/reminders/classroom-w1`
+    const mine = { id: 'classroom-w1', userId: UID, title: 'Finish the lab', dueAt: T0 + 60 * MIN, allDay: false, status: 'pending', priority: 'normal', tags: [], source: 'classroom', createdAt: 1, updatedAt: 1 }
+    cloud.docs.set(path, mine)
+
+    work.title = 'Lab 4 (revised)'
+    await check(T0 + 10 * MIN)
+    expect(cloud.docs.get(path)).toMatchObject({ title: 'Lab 4 (revised)', dueAt: mine.dueAt })
+
+    cloud.docs.set(path, mine)
+    work.dueDate = { year: 2026, month: 11, day: 2 }
+    await check(T0 + 20 * MIN)
+    expect(cloud.docs.get(path)).toMatchObject({ title: 'Finish the lab', dueAt: Date.UTC(2026, 10, 2, 18, 29) })
+  })
+
+  it('reads dates in numbers the way they are written where the person is', async () => {
+    await store.setAi(UID, null)
+    await connect(ME, 'owner', fixture())
+    await check(T0)
+    const me = cloud.accounts.get(ME)!
+    me.added = [{ id: 'f1' }]
+    me.messages = { f1: { id: 'f1', from: 'accounts@college.edu', subject: 'Fee payment due 05/11/2026', internalDate: T0 + MIN } }
+    await check(T0 + 10 * MIN)
+    // Nine in the morning of 5 November in Kolkata, not 11 May.
+    expect(inbox('f1')!.reading).toMatchObject({ kind: 'deadline', dueAt: Date.UTC(2026, 10, 5, 3, 30) })
+  })
+
   it('does nothing at all for someone with nothing to read and no phone to tell', async () => {
     await connect(ME, 'owner', fixture())
     const row = (await store.account(UID, ME))!

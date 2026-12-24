@@ -1,4 +1,5 @@
 import type { MailMessage } from './mail'
+import { dayFirstIn } from './dateOrder'
 import { DAY } from './time'
 
 /**
@@ -104,6 +105,7 @@ export function triagePrompt(message: MailMessage, context: TriageContext): { sy
     `What matters to me: ${profile}`,
     `Existing folders: ${folders}${full}`,
     `Now: ${localStamp(context.now)}${context.timeZone ? ` (${context.timeZone})` : ''}`,
+    ...(dayFirstIn(context.timeZone) ? ['Dates in numbers are written day first: 5/1 is 5 January.'] : []),
     '',
     ...source,
     '',

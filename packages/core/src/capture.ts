@@ -1,4 +1,5 @@
 import * as chrono from 'chrono-node'
+import { dayFirstHere } from './dateOrder'
 import type { Priority } from './model'
 import { buildRecurrence, nextOccurrence, type RecurrenceSpec, type WeekdayCode } from './recurrence'
 import { addLocalDays, atLocalTime } from './time'
@@ -29,11 +30,18 @@ export interface CaptureOptions {
   /** Alert time for reminders given a day but no time. Defaults to 9:00. */
   defaultHour?: number
   defaultMinute?: number
+  /** Read 5/1 as 5 January rather than May 1. Defaults to how dates are written where this device's clock is. */
+  dayFirst?: boolean
 }
 
-const WEEKDAY = '(?:monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)'
+const WEEKDAY_LONG = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)'
+const WEEKDAY_SHORT = '(?:mon|tues|tue|wed|thurs|thur|thu|fri|sat|sun)'
+const WEEKDAY = `(?:${WEEKDAY_LONG}|${WEEKDAY_SHORT})`
 const WEEKDAY_PLURAL = '(?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)'
-const LIST_SEPARATOR = '\\s*(?:,|and|&|/)\\s*'
+const LIST_SEPARATOR = '\\s*(?:,\\s*and\\b|,|and|&|/)\\s*'
+/** Days run together with only spaces, "mon wed fri", when they are written alike: "every monday sat prep" is still about Monday. */
+const LOOSE_SEPARATOR = `(?:${LIST_SEPARATOR}|\\s+)`
+const WEEKDAY_LIST = `(?:${WEEKDAY_LONG}(?:${LOOSE_SEPARATOR}${WEEKDAY_LONG})+|${WEEKDAY_SHORT}(?:${LOOSE_SEPARATOR}${WEEKDAY_SHORT})+|${WEEKDAY}(?:${LIST_SEPARATOR}${WEEKDAY})*)`
 const WORKWEEK: WeekdayCode[] = ['MO', 'TU', 'WE', 'TH', 'FR']
 const WEEKEND: WeekdayCode[] = ['SA', 'SU']
 const UNIT_TO_FREQ = { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' } as const
@@ -44,14 +52,22 @@ const RECURRENCE_PATTERNS: { pattern: RegExp; spec: (m: RegExpExecArray) => Recu
     spec: (m) => ({ freq: 'weekly', byWeekday: /weekday/i.test(m[1] ?? m[2]!) ? WORKWEEK : WEEKEND }),
   },
   {
-    pattern: /\b(?:every|each)\s+(other|\d+)\s+(day|week|month|year)s?\b/i,
+    pattern: /\b(?:every|each)\s+(other|alternate|second|\d+)\s+(day|week|month|year)s?\b/i,
     spec: (m) => ({
       freq: UNIT_TO_FREQ[m[2]!.toLowerCase() as keyof typeof UNIT_TO_FREQ],
-      interval: m[1]!.toLowerCase() === 'other' ? 2 : Number(m[1]),
+      interval: /^\d/.test(m[1]!) ? Number(m[1]) : 2,
     }),
   },
   {
-    pattern: new RegExp(`\\b(?:every|each)\\s+${WEEKDAY}(?:${LIST_SEPARATOR}${WEEKDAY})*\\b`, 'i'),
+    pattern: new RegExp(`\\b(?:every|each)\\s+(?:other|alternate)\\s+${WEEKDAY_LIST}\\b`, 'i'),
+    spec: (m) => ({ freq: 'weekly', interval: 2, byWeekday: weekdaysIn(m[0]) }),
+  },
+  {
+    pattern: /\b(?:(?:every|each)\s+fortnight|fortnightly|bi-?weekly)\b/i,
+    spec: () => ({ freq: 'weekly', interval: 2 }),
+  },
+  {
+    pattern: new RegExp(`\\b(?:every|each)\\s+${WEEKDAY_LIST}\\b`, 'i'),
     spec: (m) => ({ freq: 'weekly', byWeekday: weekdaysIn(m[0]) }),
   },
   {
@@ -102,11 +118,28 @@ const dayOfMonthParser: chrono.Parser = {
   },
 }
 
-let parser: chrono.Chrono | undefined
-function dateParser(): chrono.Chrono {
+/** "day after tomorrow": chrono sees only the "tomorrow" in it, which is a day too soon. */
+const dayAfterTomorrowParser: chrono.Parser = {
+  pattern: () => /\b(?:the\s+)?day\s+after\s+(?:tomorrow|tmrw|tmr)\b/i,
+  extract: (context) => {
+    const d = new Date(addLocalDays(context.reference.instant.getTime(), 2))
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }
+  },
+}
+
+const parsers = new Map<boolean, chrono.Chrono>()
+function dateParser(dayFirst: boolean): chrono.Chrono {
+  let parser = parsers.get(dayFirst)
   if (!parser) {
     parser = chrono.casual.clone()
-    parser.parsers.push(dayOfMonthParser)
+    if (dayFirst) {
+      // Only the parser for numbers with slashes is taken from chrono's British set: the rest of it reads "sept 20" as September 2020.
+      const slashed = (p: chrono.Parser) => 'groupNumberMonth' in p
+      const british = chrono.en.GB.parsers.find(slashed)
+      if (british) parser.parsers = parser.parsers.map((p) => (slashed(p) ? british : p))
+    }
+    parser.parsers.push(dayOfMonthParser, dayAfterTomorrowParser)
+    parsers.set(dayFirst, parser)
   }
   return parser
 }
@@ -172,7 +205,7 @@ export function parseCapture(input: string, now: number, options: CaptureOptions
     break
   }
 
-  const result = dateParser()
+  const result = dateParser(options.dayFirst ?? dayFirstHere())
     .parse(mask, new Date(now), { forwardDate: true })
     .find((r) => !isAmbiguousWord(r, mask))
 

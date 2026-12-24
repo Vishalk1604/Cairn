@@ -5,6 +5,7 @@ import {
   completeReminder,
   createReminder,
   DAY,
+  dayFirstIn,
   digestKey,
   dueDigest,
   dueDigests,
@@ -205,7 +206,7 @@ function recordOnWall(r: InboxRecord, zone: Zone): InboxRecord {
 
 /** The plain rules' reading of a message, on the person's clock. */
 function reading(m: MailMessage, now: number, zone: Zone): MailReading {
-  const read = readMail(onWall(m, zone), zone.toWall(now))
+  const read = readMail(onWall(m, zone), zone.toWall(now), { dayFirst: dayFirstIn(zone.name) })
   return read.dueAt === undefined ? read : { ...read, dueAt: zone.fromWall(read.dueAt) }
 }
 
@@ -650,7 +651,15 @@ class Check {
       let next: Reminder | null = null
       if (change.after.submitted && !change.before.submitted && task.autoCompleteOn === 'classroom-submission') next = completeReminder(task, now)
       else if (change.after.due !== undefined && (change.after.due !== change.before.due || change.after.title !== change.before.title)) {
-        next = updateReminder(task, { title: change.after.title, dueAt: change.after.due, allDay: change.after.allDay ?? false }, now)
+        // Only what the teacher changed: a renamed assignment must not undo a time the person set, nor a moved one their title.
+        next = updateReminder(
+          task,
+          {
+            ...(change.after.title !== change.before.title && { title: change.after.title }),
+            ...(change.after.due !== change.before.due && { dueAt: change.after.due, allDay: change.after.allDay ?? false }),
+          },
+          now,
+        )
       }
       if (next) writes.push({ kind: 'set', path: paths[i]!, data: next as unknown as Record<string, unknown>, exists: true })
     })

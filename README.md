@@ -67,6 +67,8 @@ Type a note or reminder in plain English. On Windows, press <kbd>Ctrl</kbd> + <k
 | --- | --- |
 | `submit report friday 6pm #dbms !high` | A high-priority reminder for Friday at 6 pm, tagged `#dbms` |
 | `review notes every other week` | A recurring reminder every two weeks |
+| `gym every mon wed fri 6am` | A reminder that repeats on those three days |
+| `pay fees 5/1` | A reminder for 5 January, or May 1 where dates are written month first |
 | `read chapter 5 of Sun Tzu` | A note with no deadline |
 
 On Android, share links, text or photos from other apps to Cairn. You can also record a voice note. Deleted notes stay in **Settings → Recycle bin** for 30 days.
