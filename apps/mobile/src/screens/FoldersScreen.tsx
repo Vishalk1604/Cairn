@@ -7,7 +7,7 @@ import { deleteFolder, folderTag, foldersOf, isRealFolder, renameFolder, usePinn
 import { useObserved } from '../state/hooks'
 import { useToast } from '../state/toast'
 import { radius, space, useColors } from '../theme'
-import { Glyph, PinIcon, TrashIcon } from '../ui/icons'
+import { BackIcon, Glyph, PinIcon, TrashIcon } from '../ui/icons'
 import { appear, fadeIn, reflow, sheetIn, sheetOut, Tap } from '../ui/motion'
 import { RecycleBinScreen } from './RecycleBinScreen'
 
@@ -86,7 +86,7 @@ export function FoldersScreen({ current, onBack, onPick }: { current: string; on
       ) : (
         <View style={styles.bar}>
           <Tap onPress={onBack} scaleTo={0.92} style={styles.icon} accessibilityLabel="Back to notes">
-            <Glyph char="←" color={c.fg} />
+            <BackIcon color={c.fg} />
           </Tap>
           <Text style={[styles.title, { color: c.fg }]}>Folders</Text>
           <Tap onPress={() => setTrash(true)} scaleTo={0.92} style={styles.icon} accessibilityLabel="Recycle bin">

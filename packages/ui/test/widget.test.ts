@@ -49,11 +49,19 @@ describe('the home-screen widget', () => {
     expect(widgetData(tasks, NOW, { limit: 3 }).nextChangeAt).toBe(NOW + 30 * MINUTE)
   })
 
-  it('fits three rows on the smallest size and more as it grows', () => {
-    expect(widgetRowsFor(110)).toBe(3)
-    expect(widgetRowsFor(250)).toBe(4)
+  it('fits only whole rows, one on the smallest size and more as it grows', () => {
+    expect(widgetRowsFor(0)).toBe(1)
+    expect(widgetRowsFor(110)).toBe(1)
+    expect(widgetRowsFor(190)).toBe(3)
     expect(widgetRowsFor(400)).toBe(7)
-    expect(widgetRowsFor(2000)).toBe(8)
+    expect(widgetRowsFor(2000)).toBe(12)
+  })
+
+  it('lists every open task when asked to, most urgent first', () => {
+    const data = widgetData(tasks, NOW, { limit: 30, all: true })
+    expect(data.rows.map((r) => r.title)).toEqual(['Late lab', 'Quiz soon', 'Later today', 'Lab 4', 'Next week'])
+    expect(data.more).toBe(0)
+    expect(widgetData([], NOW, { limit: 30, all: true }).empty).toBe('No open tasks. Tap + to add one.')
   })
 })
 
@@ -90,6 +98,7 @@ describe('the widget\'s links', () => {
   it('open a task, quick capture or a tab', () => {
     expect(readWidgetLink(WIDGET_LINKS.task('classroom-w 1/2'))).toEqual({ kind: 'task', id: 'classroom-w 1/2' })
     expect(readWidgetLink(WIDGET_LINKS.capture)).toEqual({ kind: 'capture' })
+    expect(readWidgetLink(WIDGET_LINKS.note)).toEqual({ kind: 'note' })
     expect(readWidgetLink(WIDGET_LINKS.classroom)).toEqual({ kind: 'section', section: 'classroom' })
   })
 

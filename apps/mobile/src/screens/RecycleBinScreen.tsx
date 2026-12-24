@@ -7,7 +7,7 @@ import { useActions } from '../state/actions'
 import { useCairn } from '../state/context'
 import { useObserved } from '../state/hooks'
 import { radius, space, useColors } from '../theme'
-import { Glyph } from '../ui/icons'
+import { BackIcon } from '../ui/icons'
 import { fadeOut, reflow, Tap } from '../ui/motion'
 
 const WITH_DELETED: NoteQuery = { includeDeleted: true }
@@ -36,7 +36,7 @@ export function RecycleBinScreen({ onBack }: { onBack: () => void }) {
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
       <View style={styles.bar}>
         <Tap onPress={onBack} scaleTo={0.92} style={styles.icon} accessibilityLabel="Back">
-          <Glyph char="←" color={c.fg} />
+          <BackIcon color={c.fg} />
         </Tap>
         <Text style={[styles.title, { color: c.fg }]}>Recycle bin</Text>
         {bin.length > 0 ? (

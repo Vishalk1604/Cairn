@@ -31,8 +31,9 @@ import { MediaSync } from './state/media'
 import { PreferencesProvider, usePreferences } from './state/preferences'
 import { useShareToNote } from './state/share'
 import { ToastProvider } from './state/toast'
+import { useFreshTheme } from './state/useFreshTheme'
 import { useNotifications } from './state/useNotifications'
-import { colors, space, useColors } from './theme'
+import { colors, space, useColors, useScheme } from './theme'
 import { Reveal, type Rect } from './ui/Reveal'
 import { fadeIn, fadeOut, pageIn, pageOut } from './ui/motion'
 import { useWidgetLinks, useWidgetRefresh } from './widget/useWidgets'
@@ -41,6 +42,9 @@ const ACTIVE: ReminderQuery = { status: ['pending', 'snoozed'] }
 
 export function App() {
   const [fatal, setFatal] = useState<string | null>(null)
+  const c = useColors()
+  const scheme = useScheme()
+  useFreshTheme()
 
   useEffect(() => {
     void setUpNotifications()
@@ -49,10 +53,11 @@ export function App() {
   return (
     // First, as expo-share-intent asks, so a share that launched the app is not missed.
     <ShareIntentProvider>
-      <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.bg }]}>
+      <GestureHandlerRootView style={[styles.root, { backgroundColor: c.bg }]}>
         {/* Measured natively before the first frame, so launching straight after boot never lays out with zero insets. */}
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <StatusBar style="light" />
+          {/* The clock and battery, in the shade that shows on this theme. */}
+          <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
           {fatal ? (
             <Text style={styles.fatal} accessibilityRole="alert">
               Cairn couldn't open its data: {fatal}
@@ -150,17 +155,21 @@ function Main() {
 
   useWidgetRefresh(active, inbox)
 
-  // Shared from another app: a new note, opened in the editor, growing out of the middle of the screen.
-  useShareToNote((note) => {
+  // A note opened from outside the app grows out of the middle of the screen.
+  const openNote = (note?: Note) => {
     const { width, height } = Dimensions.get('window')
     setPage((current) => (current === 'setup' ? current : null))
     setTask(null)
     setSection('notes')
     setEditing({ note, origin: { x: width / 2 - 40, y: height / 2 - 40, width: 80, height: 80, radius: 20, color: c.surface }, open: true })
-  })
+  }
 
-  // A tap on the home-screen widget: a task, quick capture, or a tab.
+  // Shared from another app: a new note, opened in the editor.
+  useShareToNote(openNote)
+
+  // A tap on a home-screen widget: a task, quick capture, a new note, or a tab.
   useWidgetLinks((link) => {
+    if (link.kind === 'note') return openNote()
     setPage((current) => (current === 'setup' ? current : null))
     setEditing(null)
     if (link.kind === 'section') return setSection(link.section)

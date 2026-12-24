@@ -11,7 +11,7 @@ export function Switch({ on }: { on: boolean }) {
   useEffect(() => {
     t.value = withTiming(on ? 1 : 0, settle)
   }, [on, t])
-  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1], [c.surfaceHigh, c.accent]) }))
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1], [c.track, c.accent]) }))
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * 22 }] }))
   return (
     <Animated.View style={[styles.track, track]} accessibilityRole="switch" accessibilityState={{ checked: on }}>

@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { space, useColors } from '../theme'
-import { ClassIcon, Glyph, MailIcon } from '../ui/icons'
+import { ClassIcon, MailIcon, NoteIcon, TaskIcon } from '../ui/icons'
 import { settle, Tap } from '../ui/motion'
 
 export type Section = 'notes' | 'tasks' | 'inbox' | 'classroom'
 
-const SECTIONS: { id: Section; label: string; glyph: string }[] = [
-  { id: 'notes', label: 'Notes', glyph: '≡' },
-  { id: 'tasks', label: 'Tasks', glyph: '☑' },
-  { id: 'inbox', label: 'Inbox', glyph: '✉' },
-  { id: 'classroom', label: 'Classroom', glyph: '' },
+const SECTIONS: { id: Section; label: string; Icon: typeof NoteIcon }[] = [
+  { id: 'notes', label: 'Notes', Icon: NoteIcon },
+  { id: 'tasks', label: 'Tasks', Icon: TaskIcon },
+  { id: 'inbox', label: 'Inbox', Icon: MailIcon },
+  { id: 'classroom', label: 'Classroom', Icon: ClassIcon },
 ]
 
 /**
@@ -47,14 +47,8 @@ export function BottomNav({ current, badges = {}, onSelect }: { current: Section
             accessibilityLabel={s.label}
             style={styles.item}
           >
-            <View>
-              {s.id === 'inbox' ? (
-                <MailIcon color={on ? c.fg : c.faint} size={22} />
-              ) : s.id === 'classroom' ? (
-                <ClassIcon color={on ? c.fg : c.faint} size={22} />
-              ) : (
-                <Glyph char={s.glyph} color={on ? c.fg : c.faint} size={20} weight={on ? '700' : '400'} />
-              )}
+            <View style={styles.icon}>
+              <s.Icon color={on ? c.fg : c.faint} />
               {badges[s.id] ? <View style={[styles.dot, { backgroundColor: c.accent }]} /> : null}
             </View>
             <Text style={{ color: on ? c.fg : c.faint, fontSize: 12, fontWeight: on ? '700' : '400' }}>{s.label}</Text>
@@ -68,6 +62,8 @@ export function BottomNav({ current, badges = {}, onSelect }: { current: Section
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm, paddingBottom: space.xs },
   pill: { position: 'absolute', top: space.sm, width: 56, height: 30, borderRadius: 15 },
-  item: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 2 },
+  item: { flex: 1, alignItems: 'center', gap: 4 },
+  // As tall as the highlight behind it, so the icon sits in its middle.
+  icon: { height: 30, justifyContent: 'center' },
   dot: { position: 'absolute', top: 2, right: -2, width: 8, height: 8, borderRadius: 4 },
 })

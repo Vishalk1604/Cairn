@@ -1,0 +1,120 @@
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+index e7b94e6e7ca1ab108165e9ed1fc13a6d5a7f0502..6fe2b232c90f88adbad4ce49aab3f4118e46ab25 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+@@ -149,9 +149,9 @@ public class RNWidget {
+ 
+     private Uri saveBitmapToDisk(int widgetId, String mode, Bitmap bitmap) {
+         String imagePrefix = "widget_" + widgetId + "_mode_" + mode;
+-        // Previously the fixed filename was overwritten on every render.
+-        RNWidgetImageProvider.deleteMainImage(appContext, widgetId, mode);
+         String fileName = RNWidgetImageProvider.writeImage(appContext, imagePrefix, bitmap);
++        // The launcher loads images on its own time, and may still be loading the last ones.
++        RNWidgetImageProvider.deleteOldMainImages(appContext, widgetId, mode);
+         return RNWidgetImageProvider.getImageUri(appContext, fileName);
+     }
+ 
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetCollectionService.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetCollectionService.java
+index 4a8cf64d5a4327819ecf050bf8b1565c520da66e..9db641c9642b4378db0780b14a3f0f9f1b243b26 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetCollectionService.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetCollectionService.java
+@@ -24,13 +24,13 @@ public class RNWidgetCollectionService extends RemoteViewsService {
+     public static final int MAX_COLLECTION_WIDGETS = 2;
+ 
+     public static List<String> storeCollection(ReactApplicationContext context, int widgetId, int collectionId, List<CollectionViewItem> collectionViewItems, String mode) {
+-        RNWidgetImageProvider.deleteCollectionImages(context, widgetId, collectionId, mode);
+         List<String> imageNames = new ArrayList<>();
+         for (int i = 0; i < collectionViewItems.size(); i++) {
+             CollectionViewItem item = collectionViewItems.get(i);
+ 
+             imageNames.add(RNWidgetImageProvider.writeImage(context, getImagePrefix(widgetId, collectionId, i, mode), item.getBitmap()));
+         }
++        RNWidgetImageProvider.deleteOldCollectionImages(context, widgetId, collectionId, mode);
+         return imageNames;
+     }
+ 
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+index 3580e1dcef8fe6fa9a7e4d2bd25c72938e662821..f581293e10719e6b1608805a3951b7af4ddc3195 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+ 
+ import java.io.File;
++import java.io.FileFilter;
+ import java.io.FileNotFoundException;
+ import java.io.FileOutputStream;
+ import java.io.IOException;
+@@ -21,6 +22,7 @@ import java.util.regex.Pattern;
+ public class RNWidgetImageProvider extends ContentProvider {
+     public static final String AUTHORITY_SUFFIX = ".rnwidget.imageprovider";
+ 
++    private static final long KEEP_IMAGES_MS = 5 * 60 * 1000;
+     private static final SecureRandom RANDOM = new SecureRandom();
+     private static final Pattern IMAGE_NAME = Pattern.compile(
+         "widget_[0-9]+_mode_(?:light|dark)_(?:collection_[0-9]+_[0-9]+_)?[0-9a-f]{64}\\.png"
+@@ -87,19 +89,33 @@ public class RNWidgetImageProvider extends ContentProvider {
+         deleteImages(context, "widget_" + widgetId + "_");
+     }
+ 
+-    static void deleteCollectionImages(Context context, int widgetId, int collectionId, String mode) {
+-        deleteImages(context, "widget_" + widgetId + "_mode_" + mode + "_collection_" + collectionId + "_");
++    static void deleteOldCollectionImages(Context context, int widgetId, int collectionId, String mode) {
++        String prefix = "widget_" + widgetId + "_mode_" + mode + "_collection_" + collectionId + "_";
++        deleteOldImages(context, file -> file.getName().startsWith(prefix));
+     }
+ 
+-    static void deleteMainImage(Context context, int widgetId, String mode) {
++    static void deleteOldMainImages(Context context, int widgetId, String mode) {
+         String prefix = "widget_" + widgetId + "_mode_" + mode;
+-        File[] files = getFolderWithImages(context).listFiles(file ->
++        deleteOldImages(context, file ->
+             file.getName().equals(prefix + ".png")
+                 || (file.getName().startsWith(prefix + "_")
+                     && !file.getName().startsWith(prefix + "_collection_"))
+         );
+-        if (files != null) {
+-            for (File file : files) {
++    }
++
++    // Deleting an image the launcher has not finished loading leaves the widget blank, so the
++    // newest image of each kind and any drawn in the last few minutes are kept.
++    private static void deleteOldImages(Context context, FileFilter filter) {
++        File[] files = getFolderWithImages(context).listFiles(filter);
++        if (files == null) {
++            return;
++        }
++        long newest = 0;
++        for (File file : files) {
++            newest = Math.max(newest, file.lastModified());
++        }
++        for (File file : files) {
++            if (file.lastModified() < newest - KEEP_IMAGES_MS) {
+                 file.delete();
+             }
+         }
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
+index 4e8f1525d24a5f18ea7ac1543b7e610c79c2ae4e..c848c502309eb9c4c59c7ce1b67e30851f882248 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
+@@ -45,7 +45,19 @@ public class RNWidgetUtil {
+     }
+ 
+     private static int getWidgetSizeInDp(Context context, int widgetId, String key) {
+-        return AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId).getInt(key, 0);
++        AppWidgetManager manager = AppWidgetManager.getInstance(context);
++        int size = manager.getAppWidgetOptions(widgetId).getInt(key, 0);
++        if (size > 0) {
++            return size;
++        }
++        // Some launchers give no size when a widget is first added, and a 0 x 0 image cannot be drawn.
++        AppWidgetProviderInfo info = manager.getAppWidgetInfo(widgetId);
++        if (info == null) {
++            return 0;
++        }
++        boolean isWidth = AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH.equals(key)
++            || AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH.equals(key);
++        return (int) pxToDp(context, isWidth ? info.minWidth : info.minHeight);
+     }
+ 
+     public static WritableArray getWidgetInfo(ReactApplicationContext context, String widgetName) {

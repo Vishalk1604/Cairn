@@ -11,6 +11,8 @@ export interface Palette {
   muted: string
   faint: string
   line: string
+  /** Behind the thumb of a switch that is off. */
+  track: string
   /** Pins, the compose button, the selected chip. */
   accent: string
   onAccent: string
@@ -25,6 +27,7 @@ const dark: Palette = {
   muted: '#9a9a9e',
   faint: '#6e6e73',
   line: '#2c2c2e',
+  track: '#48484a',
   accent: '#f5a623',
   onAccent: '#1a1a1a',
   danger: '#ff6b60',
@@ -38,6 +41,7 @@ const light: Palette = {
   muted: '#6b6b6b',
   faint: '#8a8a8a',
   line: '#dedede',
+  track: '#c4c4c8',
   accent: '#e09400',
   onAccent: '#ffffff',
   danger: '#d93025',

@@ -1,3 +1,5 @@
 packages:
   - apps/*
   - packages/*
+patchedDependencies:
+  react-native-android-widget@0.24.0: patches/react-native-android-widget@0.24.0.patch

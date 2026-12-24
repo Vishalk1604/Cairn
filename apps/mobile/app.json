@@ -33,10 +33,25 @@
           "disableIOS": true
         }
       ],
+      "./plugins/withWidgetLoadingLayout",
       [
         "react-native-android-widget",
         {
           "widgets": [
+            {
+              "name": "Tasks",
+              "label": "Cairn: Tasks",
+              "description": "Every open task, most urgent first. Scroll, and tap a circle to tick one off.",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "640dp",
+              "maxResizeHeight": "800dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/tasks-dark.png",
+              "updatePeriodMillis": 1800000
+            },
             {
               "name": "Today",
               "label": "Cairn: Today",
@@ -48,7 +63,35 @@
               "maxResizeWidth": "640dp",
               "maxResizeHeight": "560dp",
               "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/today-dark.png",
               "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "NextUp",
+              "label": "Cairn: Next up",
+              "description": "The one task to do next. Tap the circle to tick it off.",
+              "minWidth": "180dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "640dp",
+              "maxResizeHeight": "110dp",
+              "resizeMode": "horizontal",
+              "previewImage": "./assets/widgets/nextup-dark.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "QuickAdd",
+              "label": "Cairn: Quick add",
+              "description": "A new task or note in one tap.",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "640dp",
+              "maxResizeHeight": "110dp",
+              "resizeMode": "horizontal",
+              "previewImage": "./assets/widgets/quickadd-dark.png"
             }
           ]
         }

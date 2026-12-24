@@ -12,7 +12,7 @@ import { useObserved } from '../state/hooks'
 import { FONT_SCALE, usePreferences } from '../state/preferences'
 import { radius, space, useColors } from '../theme'
 import type { Rect } from '../ui/Reveal'
-import { FolderIcon, GearIcon, Glyph, PinIcon, TrashIcon } from '../ui/icons'
+import { FolderIcon, GearIcon, Glyph, PinIcon, SearchIcon, TaskIcon, TrashIcon } from '../ui/icons'
 import { appear, fadeIn, fadeOut, reflow, settle, sheetIn, sheetOut, Tap } from '../ui/motion'
 
 const ALL: NoteQuery = {}
@@ -133,7 +133,7 @@ export function NotesScreen({ onOpen, onNew, onFolders, onSettings, onSelectingC
             style={styles.icon}
             accessibilityLabel="Select all"
           >
-            <Glyph char="☑" color={c.fg} />
+            <TaskIcon color={c.fg} />
           </Tap>
         </Animated.View>
       ) : (
@@ -141,7 +141,7 @@ export function NotesScreen({ onOpen, onNew, onFolders, onSettings, onSelectingC
           {auth.status === 'synced' || auth.status === 'connecting' ? <SyncButton busy={sync.busy} at={sync.at} onPress={() => void sync.run()} label="Sync notes and tasks" caption="after" /> : null}
           <View style={styles.spacer} />
           <Tap onPress={() => setSearch(search === null ? '' : null)} scaleTo={0.92} style={styles.icon} accessibilityLabel="Search notes">
-            <Glyph char="⌕" color={c.fg} size={24} />
+            <SearchIcon color={c.fg} />
           </Tap>
           <Tap onPress={onFolders} scaleTo={0.92} style={styles.icon} accessibilityLabel="Folders">
             <FolderIcon color={c.fg} />

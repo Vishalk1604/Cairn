@@ -39,7 +39,7 @@ import { useObserved } from '../state/hooks'
 import { FONT_SCALE, usePreferences } from '../state/preferences'
 import { useToast } from '../state/toast'
 import { radius, space, useColors } from '../theme'
-import { CameraIcon, FolderIcon, Glyph, ImageIcon, MicIcon, TrashIcon } from '../ui/icons'
+import { BackIcon, CameraIcon, FolderIcon, Glyph, ImageIcon, MicIcon, TrashIcon } from '../ui/icons'
 import { appear, duration, fadeIn, fadeOut, feel, sheetIn, sheetOut, Tap } from '../ui/motion'
 
 /** How long typing pauses before the words are written down on the phone. */
@@ -315,7 +315,7 @@ export function EditorScreen({ note, folder, onClose }: { note?: Note; folder?: 
       <Animated.View style={[styles.flex, lift]}>
       <View style={styles.bar}>
         <IconTap label="Back" onPress={() => void leave()}>
-          <Glyph char="←" color={c.fg} />
+          <BackIcon color={c.fg} />
         </IconTap>
         <View style={styles.spacer} />
         <IconTap label="Undo" disabled={!canUndo(history)} onPress={() => push(undo(history, Date.now()))}>

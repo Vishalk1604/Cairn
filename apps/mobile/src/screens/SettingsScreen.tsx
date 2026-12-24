@@ -14,9 +14,10 @@ import { usePreferences, type FontSize, type Layout, type SortOrder } from '../s
 import { useToast } from '../state/toast'
 import { APP_VERSION, useAppUpdate } from '../state/updates'
 import { radius, space, useColors } from '../theme'
-import { Glyph } from '../ui/icons'
+import { BackIcon, Chevron, Glyph } from '../ui/icons'
 import { fadeIn, fadeOut, sheetIn, sheetOut, Tap } from '../ui/motion'
 import { RecycleBinScreen } from './RecycleBinScreen'
+import { WidgetsScreen } from './WidgetsScreen'
 
 const SITE = 'https://getcairn.web.app'
 /** Where the key comes from. Any model page there gives the same kind of key. */
@@ -46,6 +47,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
   const [busy, setBusy] = useState<string | null>(null)
   const [keySheet, setKeySheet] = useState(false)
   const [bin, setBin] = useState(false)
+  const [widgets, setWidgets] = useState(false)
   const [profileSheet, setProfileSheet] = useState(false)
   const binned = recycleBin(useObserved(cairn.notes, WITH_DELETED), Date.now()).length
   const signedIn = cairn.userId !== LOCAL_USER
@@ -57,6 +59,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (bin) setBin(false)
+      else if (widgets) setWidgets(false)
       else if (profileSheet) setProfileSheet(false)
       else if (keySheet) setKeySheet(false)
       else if (choice) setChoice(null)
@@ -64,7 +67,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
       return true
     })
     return () => sub.remove()
-  }, [bin, profileSheet, choice, keySheet, onBack])
+  }, [bin, widgets, profileSheet, choice, keySheet, onBack])
 
   /** Runs an account action with a spinner on its row, and says what went wrong rather than failing silently. */
   const run = async (key: string, action: () => Promise<void>) => {
@@ -115,6 +118,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
     })
 
   if (bin) return <RecycleBinScreen onBack={() => setBin(false)} />
+  if (widgets) return <WidgetsScreen onBack={() => setWidgets(false)} />
 
   const auth = cairn.auth
   const now = Date.now()
@@ -123,7 +127,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
       <View style={styles.bar}>
         <Tap onPress={onBack} scaleTo={0.92} style={styles.icon} accessibilityLabel="Back">
-          <Glyph char="←" color={c.fg} />
+          <BackIcon color={c.fg} />
         </Tap>
       </View>
       <ScrollView contentContainerStyle={styles.body}>
@@ -172,19 +176,28 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
                 title="Sign in with Google"
                 detail={auth.status === 'error' ? auth.message : 'Back up your notes, keep them in step with the Cairn desktop app, and have Cairn read your mail and Classroom'}
                 detailTone={auth.status === 'error' ? 'danger' : 'muted'}
-                trailing={auth.status === 'connecting' || busy === 'signin' ? <ActivityIndicator color={c.accent} /> : <Glyph char="›" color={c.muted} size={26} />}
+                trailing={auth.status === 'connecting' || busy === 'signin' ? <ActivityIndicator color={c.accent} /> : <Chevron color={c.muted} />}
                 onPress={() => void run('signin', cairn.signIn)}
               />
-              <Row title="Set Cairn up step by step" detail="Sign in, add your college account, choose what to read, and AI sorting" trailing={<Glyph char="›" color={c.muted} size={26} />} onPress={onSetup} />
+              <Row title="Set Cairn up step by step" detail="Sign in, add your college account, choose what to read, and AI sorting" trailing={<Chevron color={c.muted} />} onPress={onSetup} />
             </>
           )}
+        </Section>
+
+        <Section title="Widgets">
+          <Row
+            title="Add a widget"
+            detail="Tasks, Today, Next up or Quick add, on your home screen"
+            trailing={<Glyph char="+" color={c.accent} size={24} />}
+            onPress={() => setWidgets(true)}
+          />
         </Section>
 
         <Section title="Inbox & AI">
           <Row
             title="What matters to you"
             detail={inbox.profile.length > 140 ? `${inbox.profile.slice(0, 137)}…` : inbox.profile}
-            trailing={<Glyph char="›" color={c.muted} size={26} />}
+            trailing={<Chevron color={c.muted} />}
             onPress={() => setProfileSheet(true)}
           />
           {cairn.ai.setup ? (
@@ -195,7 +208,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
                 detailTone={inbox.ai.error ? 'danger' : 'muted'}
                 trailing={<Glyph char="✓" color={c.accent} size={20} />}
               />
-              <Row title="Change key" onPress={() => setKeySheet(true)} trailing={<Glyph char="›" color={c.muted} size={26} />} />
+              <Row title="Change key" onPress={() => setKeySheet(true)} trailing={<Chevron color={c.muted} />} />
               <Row title="Remove key" detail="From this phone and Cairn's server. Mail goes back to being checked for deadlines only." danger onPress={() => void run('aikey', () => cairn.ai.save(null))} />
             </>
           ) : (
@@ -230,7 +243,7 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
           <Row
             title="Recycle bin"
             detail={`${binned === 0 ? 'Empty' : binned === 1 ? '1 note' : `${binned} notes`} · deleted notes are kept for 30 days`}
-            trailing={<Glyph char="›" color={c.muted} size={26} />}
+            trailing={<Chevron color={c.muted} />}
             onPress={() => setBin(true)}
           />
         </Section>
@@ -285,8 +298,8 @@ export function SettingsScreen({ onBack, onSetup }: { onBack: () => void; onSetu
             </View>
           )}
           <Row title="Version" value={APP_VERSION} />
-          <Row title="Privacy policy" trailing={<Glyph char="›" color={c.muted} size={26} />} onPress={() => void Linking.openURL(`${SITE}/privacy`)} />
-          <Row title="Terms" trailing={<Glyph char="›" color={c.muted} size={26} />} onPress={() => void Linking.openURL(`${SITE}/terms`)} />
+          <Row title="Privacy policy" trailing={<Chevron color={c.muted} />} onPress={() => void Linking.openURL(`${SITE}/privacy`)} />
+          <Row title="Terms" trailing={<Chevron color={c.muted} />} onPress={() => void Linking.openURL(`${SITE}/terms`)} />
         </Section>
       </ScrollView>
 
@@ -516,7 +529,7 @@ function AccountCard({
         <Row
           title="Connect again"
           detail="Google will ask once more"
-          trailing={busy === `${account.email}:again` ? <ActivityIndicator color={c.accent} /> : <Glyph char="›" color={c.muted} size={26} />}
+          trailing={busy === `${account.email}:again` ? <ActivityIndicator color={c.accent} /> : <Chevron color={c.muted} />}
           onPress={onReconnect}
         />
       )}
@@ -566,7 +579,7 @@ function Row({
         {detail && <Text style={[styles.rowDetail, { color: detailTone === 'danger' ? c.danger : c.muted }]}>{detail}</Text>}
       </View>
       {value && <Text style={[styles.rowValue, { color: c.muted }]}>{value}</Text>}
-      {value && onPress && <Glyph char="⌄" color={c.muted} size={18} />}
+      {value && onPress && <Chevron color={c.muted} down />}
       {trailing}
     </>
   )

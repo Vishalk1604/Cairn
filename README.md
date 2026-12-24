@@ -75,7 +75,7 @@ On Android, share links, text or photos from other apps to Cairn. You can also r
 
 ### Android home screen and Windows desktop widgets
 
-- **Android** shows overdue and upcoming tasks on your home screen. Tap a circle to check off a task or a row to open it. Scheduled reminders can fire offline with the app closed.
+- **Android** has four home-screen widgets: **Tasks** scrolls through every open task, **Today** shows what is overdue or due today, **Next up** shows the one task to do next, and **Quick add** starts a task or note. Add one from **Settings → Add a widget**. Tap a circle to check off a task or a row to open it. Scheduled reminders can fire offline with the app closed.
 - **Windows** opens to **Today**, with upcoming tasks, Classroom posts and important email. Turn on **Pin to desktop** to keep Today on your wallpaper. Closing the window keeps reminders running in the system tray. Choose **Quit** from the tray menu to exit.
 
 <details>

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 /**
  * Icons drawn from plain views. Android's font has no folder, microphone or
@@ -165,8 +165,14 @@ export function GearIcon({ color, size = 22 }: { color: string; size?: number })
   const s = size / 22
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={[styles.hex, { width: 18 * s, height: 18 * s, borderWidth: 2 * s, borderColor: color, borderRadius: 5 * s }]} />
-      <View style={{ position: 'absolute', width: 7 * s, height: 7 * s, borderRadius: 4 * s, borderWidth: 2 * s, borderColor: color }} />
+      {[0, 45, 90, 135].map((turn) => (
+        <View key={turn} style={{ position: 'absolute', width: 4.5 * s, height: 20 * s, justifyContent: 'space-between', transform: [{ rotate: `${turn}deg` }] }}>
+          <View style={{ height: 4 * s, borderRadius: 1 * s, backgroundColor: color }} />
+          <View style={{ height: 4 * s, borderRadius: 1 * s, backgroundColor: color }} />
+        </View>
+      ))}
+      <View style={{ width: 15 * s, height: 15 * s, borderRadius: 7.5 * s, borderWidth: 2 * s, borderColor: color }} />
+      <View style={{ position: 'absolute', width: 6 * s, height: 6 * s, borderRadius: 3 * s, borderWidth: 1.8 * s, borderColor: color }} />
     </View>
   )
 }
@@ -177,7 +183,10 @@ export function ClassIcon({ color, size = 22 }: { color: string; size?: number }
   return (
     <View style={{ width: size, height: size, alignItems: 'center' }}>
       <View style={{ marginTop: 2 * s, width: 20 * s, height: 10 * s, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 13 * s, height: 13 * s, borderWidth: 2 * s, borderColor: color, transform: [{ scaleY: 0.55 }, { rotate: '45deg' }] }} />
+        {/* Turned first and then flattened, by a view each: together in one transform they skew it. */}
+        <View style={{ transform: [{ scaleY: 0.55 }] }}>
+          <View style={{ width: 14 * s, height: 14 * s, borderWidth: 2 * s, borderColor: color, transform: [{ rotate: '45deg' }] }} />
+        </View>
       </View>
       <View
         style={{
@@ -209,6 +218,62 @@ export function SyncIcon({ color, size = 22 }: { color: string; size?: number })
   )
 }
 
+/** Lines on a page, for Notes. */
+export function NoteIcon({ color, size = 22 }: { color: string; size?: number }) {
+  const s = size / 22
+  const line = { height: 2 * s, borderRadius: 1 * s, backgroundColor: color }
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 16 * s, height: 18 * s, borderRadius: 3 * s, borderWidth: 2 * s, borderColor: color, paddingHorizontal: 2.5 * s, justifyContent: 'center', gap: 2 * s }}>
+        <View style={line} />
+        <View style={line} />
+        <View style={[line, { width: 4 * s }]} />
+      </View>
+    </View>
+  )
+}
+
+/** A ticked box, for Tasks. */
+export function TaskIcon({ color, size = 22 }: { color: string; size?: number }) {
+  const s = size / 22
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 18 * s, height: 18 * s, borderRadius: 4 * s, borderWidth: 2 * s, borderColor: color, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 5 * s, height: 9 * s, marginTop: -2 * s, borderRightWidth: 2 * s, borderBottomWidth: 2 * s, borderColor: color, transform: [{ rotate: '45deg' }] }} />
+      </View>
+    </View>
+  )
+}
+
+export function SearchIcon({ color, size = 22 }: { color: string; size?: number }) {
+  const s = size / 22
+  return (
+    <View style={{ width: size, height: size }}>
+      <View style={{ position: 'absolute', left: 2 * s, top: 2 * s, width: 14 * s, height: 14 * s, borderRadius: 7 * s, borderWidth: 2 * s, borderColor: color }} />
+      <View style={{ position: 'absolute', left: 13 * s, top: 15.5 * s, width: 7 * s, height: 2 * s, borderRadius: 1 * s, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
+    </View>
+  )
+}
+
+export function BackIcon({ color, size = 22 }: { color: string; size?: number }) {
+  const s = size / 22
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center' }}>
+      <View style={{ marginLeft: 3 * s, width: 17 * s, height: 2 * s, borderRadius: 1 * s, backgroundColor: color }} />
+      <View style={{ position: 'absolute', left: 4.5 * s, width: 9 * s, height: 9 * s, borderLeftWidth: 2 * s, borderBottomWidth: 2 * s, borderColor: color, transform: [{ rotate: '45deg' }] }} />
+    </View>
+  )
+}
+
+/** Points on to another page, or down to a list of choices. Its box is the same either way, so a column of them lines up. */
+export function Chevron({ color, down }: { color: string; down?: boolean }) {
+  return (
+    <View style={{ width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 9, height: 9, borderRightWidth: 2, borderBottomWidth: 2, borderColor: color, transform: [{ rotate: down ? '45deg' : '-45deg' }], marginTop: down ? -5 : 0, marginLeft: down ? 0 : -5 }} />
+    </View>
+  )
+}
+
 /** Any character the font does have, sized and centred like the drawn ones. */
 export function Glyph({ char, color, size = 22, weight = '400' }: { char: string; color: string; size?: number; weight?: '400' | '600' | '700' }) {
   return (
@@ -217,7 +282,3 @@ export function Glyph({ char, color, size = 22, weight = '400' }: { char: string
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  hex: { transform: [{ rotate: '45deg' }] },
-})

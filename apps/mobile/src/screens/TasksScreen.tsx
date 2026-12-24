@@ -7,7 +7,7 @@ import { DoneList } from '../components/DoneList'
 import { ReminderList } from '../components/ReminderList'
 import { useActions } from '../state/actions'
 import { radius, space, useColors } from '../theme'
-import { Glyph } from '../ui/icons'
+import { Glyph, TaskIcon } from '../ui/icons'
 import { appear, fadeIn, fadeOut, sheetIn, sheetOut, Tap } from '../ui/motion'
 
 /** With no date written, a task is for today: due by the end of it, alerting in the morning. */
@@ -53,7 +53,7 @@ export function TasksScreen({
           <Animated.View entering={fadeIn} style={styles.empty}>
             <View style={[styles.emptyIcon, { backgroundColor: c.surface }]}>
               <View style={[styles.emptyBack, { backgroundColor: c.surfaceHigh }]} />
-              <Glyph char="☑" color={c.faint} size={34} />
+              <TaskIcon color={c.faint} size={38} />
             </View>
             <Text style={[styles.emptyText, { color: c.muted }]}>No tasks here yet</Text>
           </Animated.View>

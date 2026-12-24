@@ -20,7 +20,7 @@ import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-re
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useActions } from '../state/actions'
 import { radius, space, useColors } from '../theme'
-import { Glyph, TrashIcon } from '../ui/icons'
+import { BackIcon, Chevron, Glyph, TrashIcon } from '../ui/icons'
 import { appear, fadeIn, fadeOut, sheetIn, sheetOut, Tap } from '../ui/motion'
 
 const REPEATS: { value: RepeatChoice; label: string }[] = [
@@ -140,7 +140,7 @@ export function TaskEditorScreen({
     <Animated.View style={[styles.flex, lift]}>
       <View style={styles.bar}>
         <IconTap label="Back" onPress={() => void close()}>
-          <Glyph char="←" color={c.fg} />
+          <BackIcon color={c.fg} />
         </IconTap>
         <View style={styles.flex} />
         {reminder && (
@@ -186,7 +186,7 @@ export function TaskEditorScreen({
           onChangeText={setWhen}
           onSubmitEditing={() => applyWhenText()}
           onBlur={() => applyWhenText()}
-          placeholder="Type when: fri 6pm, in 3 days, every weekday 9am"
+          placeholder="Fri 6pm, in 3 days, every weekday"
           placeholderTextColor={c.faint}
           style={[styles.when, { color: c.fg, backgroundColor: c.surface }]}
           returnKeyType="done"
@@ -239,7 +239,7 @@ export function TaskEditorScreen({
           <Text style={[styles.rowValue, { color: c.muted }]} numberOfLines={1}>
             {repeatLabel}
           </Text>
-          <Glyph char="›" color={c.muted} size={24} />
+          <Chevron color={c.muted} />
         </Tap>
 
         <Group title="Priority">

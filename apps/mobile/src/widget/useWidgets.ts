@@ -8,7 +8,7 @@ import { clearPushedCounts, refreshWidgets } from './widget'
 /**
  * Keeps the home-screen widget in step with the app: drawn again shortly
  * after tasks change, when the inbox's counts or the course colours change,
- * and as the app goes to the background.
+ * and as the app is opened or goes to the background.
  */
 export function useWidgetRefresh(active: readonly Reminder[], inbox: Pick<Inbox, 'records' | 'unseen' | 'unseenClassroom' | 'courseColors'>): void {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -27,12 +27,24 @@ export function useWidgetRefresh(active: readonly Reminder[], inbox: Pick<Inbox,
   }, [inbox.records, inbox.unseen, inbox.unseenClassroom, inbox.courseColors])
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background') void refreshWidgets()
+      if (state === 'background' || state === 'active') void refreshWidgets()
     })
     return () => {
       subscription.remove()
       if (timer.current) clearTimeout(timer.current)
     }
+  }, [])
+}
+
+/** Calls back each time Cairn comes to the front. */
+export function useAppOpened(onOpened: () => void): void {
+  const latest = useRef(onOpened)
+  latest.current = onOpened
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') latest.current()
+    })
+    return () => subscription.remove()
   }, [])
 }
 
