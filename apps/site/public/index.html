@@ -6,14 +6,43 @@
     <title>Cairn: your inbox has deadlines in it</title>
     <meta name="description" content="Cairn is a free notes and tasks app for students on Android and Windows. It reads your Gmail and Google Classroom every ten minutes and puts every deadline where you will see it." />
     <meta name="theme-color" content="#050505" />
+    <link rel="canonical" href="https://getcairn.web.app/" />
     <link rel="icon" href="/assets/icon.png" />
     <link rel="apple-touch-icon" href="/assets/icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://getcairn.web.app/" />
     <meta property="og:title" content="Cairn: your inbox has deadlines in it" />
     <meta property="og:description" content="Notes and tasks for students. Cairn reads your Gmail and Google Classroom every ten minutes and puts the deadlines on your phone and your Windows desktop." />
+    <meta property="og:site_name" content="Cairn" />
     <meta property="og:image" content="https://getcairn.web.app/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cairn’s inbox on a phone, with an interview email turned into a task" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Cairn",
+      "url": "https://getcairn.web.app/",
+      "image": "https://getcairn.web.app/assets/og.png",
+      "description": "Free notes and tasks app for students that finds the deadlines in Gmail and Google Classroom.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Android 7.0 or newer, Windows 10, Windows 11",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://github.com/Vishalk1604/Cairn/releases/latest",
+      "license": "https://github.com/Vishalk1604/Cairn/blob/main/LICENSE",
+      "author": {
+        "@type": "Person",
+        "name": "Vishal Karun",
+        "url": "https://github.com/Vishalk1604"
+      }
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -63,9 +92,9 @@
                 <svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
                 Request early access
               </a>
-              <a class="btn btn-ghost" href="#download">How to get it</a>
+              <a class="btn btn-ghost" href="#download">Download the apps</a>
             </div>
-            <p class="fine" data-reveal>Invite-only while in beta: message Vishal on LinkedIn · Android 7+ and Windows 10/11 · <a href="https://github.com/Vishalk1604/Cairn">Open source</a></p>
+            <p class="fine" data-reveal>Notes and reminders work without an account · Sync, Gmail and Classroom are invite-only in beta · Android 7+ and Windows 10/11 · <a href="https://github.com/Vishalk1604/Cairn">Open source</a></p>
           </div>
 
           <div class="hero-stage" aria-label="Cairn on a phone and on a Windows desktop: an interview email arrives, is sorted as important and becomes a task on both." role="img" data-hero>
@@ -319,7 +348,7 @@
           <header class="section-head" data-reveal>
             <p class="eyebrow">Download</p>
             <h2 id="download-title" class="display-md">Get Cairn. <em>It’s free.</em></h2>
-            <p class="lead">Cairn is invite-only while it’s in beta. <a href="https://www.linkedin.com/in/vishalkarun/">Message Vishal on LinkedIn</a> with the Google account you’ll sign in with, and you’ll be added. Then set it up on your phone, and sign in on your laptop with the same account.</p>
+            <p class="lead">Notes and reminders work as soon as you install it, with no account. Sync, Gmail and Classroom are invite-only while Cairn is in beta: <a href="https://www.linkedin.com/in/vishalkarun/">message Vishal on LinkedIn</a> with the Google account you’ll sign in with, and you’ll be added. Then set it up on your phone, and sign in on your laptop with the same account.</p>
           </header>
           <div class="dl-grid">
             <article class="dl" data-reveal>
@@ -330,7 +359,7 @@
               <ol class="dl-steps">
                 <li>Download the APK.</li>
                 <li>Open it, and allow your browser to install apps when Android asks.</li>
-                <li>Open Cairn and follow the four short setup steps.</li>
+                <li>Open Cairn and follow the four short setup steps, or choose <i>Skip setup</i> to use it without an account.</li>
               </ol>
               <a class="btn btn-accent btn-block" href="https://github.com/Vishalk1604/Cairn/releases/latest/download/Cairn-android.apk">Download for Android</a>
             </article>
@@ -395,7 +424,11 @@
           <div class="faq-list" data-reveal>
             <details>
               <summary>How do I get access?</summary>
-              <p>Cairn is invite-only while it’s in beta. <a href="https://www.linkedin.com/in/vishalkarun/">Message Vishal on LinkedIn</a> with the Google account you’ll sign in with first, your personal one, and you’ll be added, usually within a day. Your college account doesn’t need its own invite: you add it from inside Cairn once you’re in.</p>
+              <p>Signing in is invite-only while Cairn is in beta. <a href="https://www.linkedin.com/in/vishalkarun/">Message Vishal on LinkedIn</a> with the Google account you’ll sign in with first, your personal one, and you’ll be added, usually within a day. Your college account doesn’t need its own invite: you add it from inside Cairn once you’re in.</p>
+            </details>
+            <details>
+              <summary>Can I use it without an invite?</summary>
+              <p>Yes. Install it, choose <i>Skip setup</i> on Android, and notes, tasks and reminders work on that device, offline, with no account. An invite adds sync between your phone and laptop, and reading Gmail and Classroom.</p>
             </details>
             <details>
               <summary>Is Cairn really free?</summary>

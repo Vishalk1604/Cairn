@@ -12,7 +12,7 @@
   --line-2: #2a2b2f;
   --fg: #f2f2f2;
   --muted: #9a9a9e;
-  --faint: #6e6e73;
+  --faint: #828288;
   --cream: #efeae0;
   --slate: #2b363d;
   --accent: #f5a623;
@@ -2110,4 +2110,9 @@ kbd {
   .ticker-track {
     animation: none;
   }
+}
+
+/* The legal pages colour their links; a button there keeps its own. */
+.legal a.btn-accent {
+  color: var(--on-accent);
 }
