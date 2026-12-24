@@ -82,7 +82,8 @@ export async function disconnect(ctx: Ctx, uid: string, url: URL): Promise<Respo
   const account = await ctx.store.account(uid, email)
   if (!account) throw new HttpError(404, 'unknown_account', 'That account is not connected to Cairn.')
   if (account.role === 'owner') throw new HttpError(400, 'owner', 'That account holds your notes. Use “Stop and forget everything” to disconnect it.')
-  await revoke(await open(ctx.env, account.refresh, refreshContext(uid, email)), ctx.net.fetch)
+  // A token that can no longer be opened cannot be given back, but the account must still be removable.
+  await revoke(await open(ctx.env, account.refresh, refreshContext(uid, email)).catch(() => ''), ctx.net.fetch)
   await ctx.store.deleteAccount(uid, email)
   return json(await publishAccounts(ctx, uid))
 }

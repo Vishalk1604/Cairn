@@ -200,6 +200,13 @@ describe('the apps’ requests', () => {
     expect(cloud.calls.some((c) => c.url === 'https://oauth2.googleapis.com/revoke' && c.body === `token=${encodeURIComponent('refresh-me@college.edu')}`)).toBe(true)
   })
 
+  it('disconnect an account whose token can no longer be opened', async () => {
+    const row = (await store.account('uid-me', 'me@college.edu'))!
+    await store.putAccount({ ...row, refresh: 'sealed under a key since replaced' })
+    expect((await signedIn('uid-me', '/accounts?account=me%40college.edu', { method: 'DELETE' })).status).toBe(200)
+    expect(await store.account('uid-me', 'me@college.edu')).toBeNull()
+  })
+
   it('keep the NVIDIA key sealed in the Worker, never in Firestore', async () => {
     const key = 'nvapi-0123456789abcdefghijKLMNOP'
     const saved = await signedIn('uid-me', '/setup/ai', { method: 'POST', body: JSON.stringify({ setup: { key, model: 'openai/gpt-oss-20b' } }) })
