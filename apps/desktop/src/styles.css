@@ -214,6 +214,8 @@ textarea:focus-visible {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* Kept whether or not a page scrolls, so its edges never move. The .view inside gives these 12px back from its right padding. */
+  scrollbar-gutter: stable;
 }
 
 /* ── Sidebar (full app) ──────────────────────────────────────────────── */
@@ -621,7 +623,7 @@ textarea:focus-visible {
 .view {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 20px 36px 56px;
+  padding: 20px 24px 56px 36px;
 }
 
 .view-head {
@@ -1677,7 +1679,7 @@ dialog.confirm {
 /* ── The widget: the same pieces, tighter ────────────────────────────── */
 
 .shell.widget .view {
-  padding: 4px 14px 24px;
+  padding: 4px 2px 24px 14px;
 }
 
 .shell.widget .view-head {
@@ -1735,7 +1737,7 @@ dialog.confirm {
 }
 
 .shell.widget .banner {
-  margin: 8px 14px 0;
+  margin: 8px 14px;
 }
 
 .shell.widget .task-panel {
