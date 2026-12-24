@@ -41,7 +41,8 @@ export function useNotifications(reminders: readonly Reminder[], signedIn: boole
       if (state !== 'active') return
       void notificationPermission().then((current) => {
         setPermission(current)
-        if (current === 'granted') void scheduleNotifications(latest.current, Date.now(), { digest: digestRef.current })
+        if (current !== 'granted') return
+        scheduleNotifications(latest.current, Date.now(), { digest: digestRef.current }).catch((error) => console.error('Scheduling notifications failed', error))
       })
     })
     return () => subscription.remove()

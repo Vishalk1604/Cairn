@@ -93,14 +93,21 @@ async function reschedule(reminders: readonly Reminder[], now: number, digest: b
   const plan = planNotifications(reminders, now, { digest })
   const urgent = new Set(urgentAlerts ? reminders.filter((r) => r.priority === 'high').map((r) => r.id) : [])
   await Notifications.cancelAllScheduledNotificationsAsync()
+  let failed: unknown
   for (const n of plan) {
     const channelId = n.reminderId && urgent.has(n.reminderId) ? URGENT_CHANNEL_ID : CHANNEL_ID
-    await Notifications.scheduleNotificationAsync({
-      identifier: n.id,
-      content: { title: n.title, body: n.body, data: n.reminderId ? { reminderId: n.reminderId } : {} },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId },
-    })
+    try {
+      await Notifications.scheduleNotificationAsync({
+        identifier: n.id,
+        content: { title: n.title, body: n.body, data: n.reminderId ? { reminderId: n.reminderId } : {} },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId },
+      })
+    } catch (error) {
+      // The old schedule is already gone, so one alarm Android refuses must not take the ones after it too.
+      failed ??= error
+    }
   }
+  if (failed !== undefined) throw failed
 }
 
 /** What a tapped notification is about: a task, or something the Worker found. */

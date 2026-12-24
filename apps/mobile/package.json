@@ -9,6 +9,7 @@
     "android": "expo run:android",
     "web": "expo start --web --port 8081",
     "bundle:android": "expo export --platform android --output-dir dist/android",
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@types/react": "~19.2.2",
     "babel-preset-expo": "~57.0.11",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.0"
   }
 }
